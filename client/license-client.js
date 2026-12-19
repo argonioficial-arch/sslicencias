@@ -1,5 +1,5 @@
 "use strict";
-/* Cliente de licencias compartido por Radio MRP (v1), Radio RP V2 y Radio RP (v3).
+/* Cliente de licencias (mismo sistema que las radios). Familia "os" = móvil Sintaxis OS.
    Sin dependencias: solo Node/Electron. La lógica de validación vive en el servidor (Supabase);
    aquí solo se firma con la identidad del equipo y se comprueban autorizaciones firmadas por el servidor. */
 const crypto = require("crypto"), fs = require("fs"), os = require("os"), path = require("path");
@@ -68,7 +68,7 @@ class License {
     this._identity();
     if (this.S.did) return { ok: true };
     const r = await this._post("device-register", { pub: this.S.pub, hw: this.S.hw, family: this.o.family, name: this.o.name || os.hostname(), ver: this.o.version || "" });
-    if (!r.ok) return r;
+    if (!r.ok) return r.error === "BAD_REQUEST" ? { ok: false, error: "FAMILY_UNSUPPORTED" } : r;
     if (r.server_key !== (this.o.serverPubkey || SERVER_PUBKEY)) return { ok: false, error: "SERVER_KEY_MISMATCH" };
     this.S.did = r.device_id; this._save(); return { ok: true };
   }
